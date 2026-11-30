@@ -1,0 +1,16 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+Thumbs.db
+
+# big or regenerated files live on the R: drive, not in git
+output/
+*.tif
+*.laz
+*.lax
+
+Rplots.pdf
+
+# instructor key stays local
+key/
