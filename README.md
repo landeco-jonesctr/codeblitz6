@@ -33,7 +33,7 @@ The teams don't need each other's work to get started. They only need to agree o
 
 ## 🚀 Getting started
 
-1. **Clone** the repository: in RStudio, *File / New Project / Version Control / Git*, paste `https://github.com/landeco-jonesctr/codeblitz6`.
+1. **Clone** the repository: in RStudio, *File / New Project / Version Control / Git*, paste `https://github.com/landeco-jonesctr/codeblitz6`. (Need a refresher on cloning and branching? See [codeblitz1](https://github.com/landeco-jonesctr/codeblitz1#instructions-part-1).)
 2. **Make a branch with your team's name** so your team can share code: `team-ltm` or `team-als`. One person creates and pushes it. Everyone else pulls it and switches to it.
 3. **Commit and push often, and pull often.** Pushing shares your code. Pulling is how you *see your teammates' code*. Think about why: what happens if you push without pulling first, when a teammate has pushed to the same branch?
 4. **Open [`codeblitz6.R`](codeblitz6.R)** and run it. It holds the **SET UP** block: every path and constant you'll need.
@@ -104,6 +104,8 @@ Shapefile column names are cut to 10 characters, so keep them short.
 
 `read_csv()` → `filter()` → `group_by()` → `summarise()` → `left_join()` → `st_as_sf()` → `st_write()`
 
+**Code from earlier blitzes.** In codeblitz2, teams wrote these calculations. Read them before you copy them, and check that they do what you need: [basal area](https://github.com/landeco-jonesctr/codeblitz2/blob/main/ba_machine.R) · [density](https://github.com/landeco-jonesctr/codeblitz2/blob/main/density.R) · [QMD](https://github.com/landeco-jonesctr/codeblitz2/blob/main/qmd.R). For `st_as_sf()`, see the [sf documentation](https://r-spatial.github.io/sf/reference/st_as_sf.html).
+
 **Check yourself.**
 
 - How many plots per year do you have? Does it match the ranges above?
@@ -137,6 +139,8 @@ Shapefile column names are cut to 10 characters, so keep them short.
 **Functions to try, in roughly this order.**
 
 `list.dirs()` (or `list.files()`, `Sys.glob()`) → `grepl()` → `file.path()` → `paste0()` → `file.exists()` → `for` loop → `terra::rast()`
+
+**What are all those layers?** See the [codeblitz3 summary of lidar metrics](https://github.com/landeco-jonesctr/codeblitz3/blob/main/SUPPORT.md) (what each family measures and how it relates to forest structure) and [`Master_metrics_function.R`](https://github.com/landeco-jonesctr/codeblitz4/blob/main/Master_metrics_function.R) from codeblitz4 (the code that made them).
 
 **Building a list with a `for` loop.** Start with an empty list, loop over the years, and store each result in the list under its year.
 
@@ -178,6 +182,10 @@ Once both products exist, the teams join up. The goal is one table: one row per 
 | 328 | 2021 | 20.6 | 240 | 33.1 | 79.2 | 4079.9 | 25.0 | -0.1 | 10.5 | … |
 | 329 | 2021 | 14.0 | 40 | 66.8 | 7.7 | 4069.2 | 17.9 | -0.1 | 4.3 | … |
 
+Functions to try: `st_buffer()` (plots are 18 m wide), `vect()`, [`terra::extract()`](https://rspatial.github.io/terra/reference/extract.html) (look at `fun`, `weights` and `ID`), a `for` loop over the years (collect each year's result, then stack them with `bind_rows()`).
+
+**Discuss as a team, then tell Jeff your answer:** why must each plot be extracted from the raster of its own year, not from all years?
+
 > ### 📌 PUSH
 > The halves are together. **Commit and push your combined-table script to your team branch**, so everyone can start the homework from the same table.
 
@@ -188,17 +196,17 @@ Once both products exist, the teams join up. The goal is one table: one row per 
 This is individual work. Use your own branch, and a file called `<name>_homework.R`.
 
 1. Get the combined table from the joint step.
-2. Use the random forest code from [codeblitz5](https://github.com/landeco-jonesctr/codeblitz5) (Steps 2-9). Pick **one** response: `ba`, `tph`, `qmd` or `cc`.
+2. Use the random forest code from [codeblitz5](https://github.com/landeco-jonesctr/codeblitz5): [Step 2, build a random forest](https://github.com/landeco-jonesctr/codeblitz5#step-2-build-a-random-forest-model) is the place to start. Pick **one** response: `ba`, `tph`, `qmd` or `cc`.
    `randomForest()` can't handle `NA`, so you need to deal with them first. Don't just delete them. **Find out what they mean.**
    - **Look at the values.** For each lidar column, how many are `NA`? (Try `colSums(is.na(...))`.) What does an `NA` mean in that column? Some mean "no data", but some mean "this thing doesn't exist here". For example, a plot with only two layers of vegetation has no "third peak" in its height distribution.
    - **Fix the ones that are really zeros.** For the `n_return_*` columns, an `NA` means there were no returns of that order, so replace those `NA`s with `0`.
    - **Then try `na.omit()`.** How many rows are left?
    - **Not many left?** Some columns are mostly `NA`. Try **dropping those columns**, then run `na.omit()` again.
    - **How many rows survive now? What did you drop or fix, and why?**
-3. Split into training and validation. **What is the independent unit here?** (The same plot appears in several years.)
-4. Calculate bias, MAE, RMSE and R² on the validation set.
-5. **Make a graph of predicted vs. observed** for your metric, validation data only, with a 1:1 line.
-6. **Make a variable importance plot** with `varImpPlot()`. Which lidar metrics mattered most? Does that match what you'd expect from codeblitz3?
+3. Split into training and validation ([Step 8](https://github.com/landeco-jonesctr/codeblitz5#step-8-split-into-training-and-validation-data) and [Step 9](https://github.com/landeco-jonesctr/codeblitz5#step-9-train-and-validate)). **What is the independent unit here?** (The same plot appears in several years.)
+4. Calculate bias, MAE, RMSE and R² on the validation set ([Step 5, calculate error metrics](https://github.com/landeco-jonesctr/codeblitz5#step-5-calculate-error-metrics)).
+5. **Make a graph of predicted vs. observed** for your metric, validation data only, with a 1:1 line ([Step 4](https://github.com/landeco-jonesctr/codeblitz5#step-4-plot-observed-vs-predicted)).
+6. **Make a variable importance plot** with `varImpPlot()` ([Step 6](https://github.com/landeco-jonesctr/codeblitz5#step-6-variable-importance)). Which lidar metrics mattered most? Does that match what you'd expect from codeblitz3?
 
 ### What to turn in
 
