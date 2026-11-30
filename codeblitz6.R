@@ -12,8 +12,8 @@ CENTER_CSV <- file.path(R_DRIVE, "codeblitz2/canopy-data.csv")   # plot centers
 LIDAR_DIR  <- file.path(R_DRIVE, "codeblitz4")                   # yearly lidar metric rasters
 SHARE_DIR  <- file.path(R_DRIVE, "codeblitz6")                   # shared output folder
 
-PLOT_AREA_HA  <- 0.10                        # LTM subplot 1 (18 m diameter)
-PLOT_RADIUS_M <- 18
+PLOT_AREA_HA  <- 0.10                        # LTM plot: 0.10 ha circle
+PLOT_RADIUS_M <- 17.84
 MIN_DBH_CM    <- 10                          # LTM tallies trees >= 10 cm DBH
 CRS_UTM       <- "EPSG:26916"                # NAD83 / UTM 16N
 

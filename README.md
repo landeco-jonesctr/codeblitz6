@@ -55,7 +55,7 @@ The teams don't need each other's work to get started. They only need to agree o
 Things to watch for:
 
 - `utmX` / `utmY` in `ltm-data.csv` are **tree** locations, not plot centers. Plot centers are in a different file.
-- LTM plots are 18 m diameter subplots (about 0.10 ha). Only trees ≥ 10 cm DBH are measured.
+- LTM plots are circles with a 17.84 m radius (0.10 ha, about 36 m across). Only trees ≥ 10 cm DBH are measured.
 - Snags are in the table. Decide whether they belong in a live-tree basal area, and write down what you decided.
 - Only keep field years that have a lidar raster.
 
@@ -187,9 +187,9 @@ Once both products exist, the teams join up. The goal is one table: one row per 
 | 328 | 2021 | 20.6 | 240 | 33.1 | 79.2 | 4079.9 | 25.0 | -0.1 | 10.5 | … |
 | 329 | 2021 | 14.0 | 40 | 66.8 | 7.7 | 4069.2 | 17.9 | -0.1 | 4.3 | … |
 
-Functions to try: `st_buffer()` (plots are 18 m wide), `vect()`, [`terra::extract()`](https://rspatial.github.io/terra/reference/extract.html) (look at `fun`, `weights` and `ID`), a `for` loop over the years (collect each year's result, then stack them with `bind_rows()`).
+Functions to try: `st_buffer()` (plots have a 17.84 m radius), `vect()`, [`terra::extract()`](https://rspatial.github.io/terra/reference/extract.html) (look at `fun`, `weights` and `ID`), a `for` loop over the years (collect each year's result, then stack them with `bind_rows()`).
 
-> 💡 **Tip:** [`st_buffer()`](https://r-spatial.github.io/sf/reference/geos_unary.html) draws a circle around each point. The distance is in the units of the coordinate system, which is **meters** for UTM. So a buffer of `18` is an 18 m circle.
+> 💡 **Tip:** [`st_buffer()`](https://r-spatial.github.io/sf/reference/geos_unary.html) draws a circle around each point. The distance is in the units of the coordinate system, which is **meters** for UTM. So a buffer of `17.84` is a circle with a 17.84 m radius, which is exactly 0.10 ha, the size of an LTM plot.
 
 > ### 📌 PUSH
 > The halves are together. **Commit and push your combined-table script to your team branch**, so everyone can start the random forest from the same table.
