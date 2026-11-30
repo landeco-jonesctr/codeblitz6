@@ -167,9 +167,12 @@ In your loop, step 3 would be `rast()` on that year's file. Try it with two year
 > ### 📌 PUSH
 > Team ALS is done. **Commit and push your script to the `team-als` branch** (Git tab → Commit → Push).
 
+> ### ⏸️ Good place to stop
+> If we're out of time, this is where we stop. **We'll put the halves together next session.** Make sure both teams have pushed, and that the shapefile is in the shared folder.
+
 ---
 
-## 🔗 Putting the halves together
+## 🔗 Putting the halves together (if time)
 
 > ### 📌 PULL
 > Before you start, **pull**. You need the other team's latest work, and you need to know whether the shapefile and the raster list are what you agreed on.
