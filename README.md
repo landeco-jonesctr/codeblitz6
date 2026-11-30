@@ -191,8 +191,6 @@ Functions to try: `st_buffer()` (plots are 18 m wide), `vect()`, [`terra::extrac
 
 > 💡 **Tip:** [`st_buffer()`](https://r-spatial.github.io/sf/reference/geos_unary.html) draws a circle around each point. The distance is in the units of the coordinate system, which is **meters** for UTM. So a buffer of `18` is an 18 m circle.
 
-**Discuss as a team, then tell Jeff your answer:** why must each plot be extracted from the raster of its own year, not from all years?
-
 > ### 📌 PUSH
 > The halves are together. **Commit and push your combined-table script to your team branch**, so everyone can start the random forest from the same table.
 
