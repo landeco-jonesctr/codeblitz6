@@ -74,7 +74,7 @@ One shapefile, **`ltm_plot_metrics.shp`**, saved to the shared output folder (`R
 
 - **One point per plot per year**, at the plot center, in UTM zone 16N (NAD83).
 - **About 750 points.** Roughly 180-196 plots in each of 2016, 2021, 2023 and 2024.
-- **These columns.** Team ALS and the homework expect these exact names:
+- **These columns.** Team ALS and the random forest steps expect these exact names:
 
 | Column | Meaning | Typical values (sanity check) |
 |---|---|---|
@@ -105,6 +105,8 @@ Shapefile column names are cut to 10 characters, so keep them short.
 `read_csv()` → `filter()` → `group_by()` → `summarise()` → `left_join()` → `st_as_sf()` → `st_write()`
 
 **Code from earlier blitzes.** In codeblitz2, teams wrote these calculations. Read them before you copy them, and check that they do what you need: [basal area](https://github.com/landeco-jonesctr/codeblitz2/blob/main/ba_machine.R) · [density](https://github.com/landeco-jonesctr/codeblitz2/blob/main/density.R) · [QMD](https://github.com/landeco-jonesctr/codeblitz2/blob/main/qmd.R). For `st_as_sf()`, see the [sf documentation](https://r-spatial.github.io/sf/reference/st_as_sf.html).
+
+> 💡 **Tip:** New to `group_by()` and `summarise()`? The [data transformation chapter of *R for Data Science*](https://r4ds.hadley.nz/data-transform.html) covers them, and the [joins chapter](https://r4ds.hadley.nz/joins.html) covers `left_join()`.
 
 **Check yourself.**
 
@@ -184,41 +186,60 @@ Once both products exist, the teams join up. The goal is one table: one row per 
 
 Functions to try: `st_buffer()` (plots are 18 m wide), `vect()`, [`terra::extract()`](https://rspatial.github.io/terra/reference/extract.html) (look at `fun`, `weights` and `ID`), a `for` loop over the years (collect each year's result, then stack them with `bind_rows()`).
 
+> 💡 **Tip:** [`st_buffer()`](https://r-spatial.github.io/sf/reference/geos_unary.html) draws a circle around each point. The distance is in the units of the coordinate system, which is **meters** for UTM. So a buffer of `18` is an 18 m circle.
+
 **Discuss as a team, then tell Jeff your answer:** why must each plot be extracted from the raster of its own year, not from all years?
 
 > ### 📌 PUSH
-> The halves are together. **Commit and push your combined-table script to your team branch**, so everyone can start the homework from the same table.
+> The halves are together. **Commit and push your combined-table script to your team branch**, so everyone can start the random forest from the same table.
 
 ---
 
-## 📝 Homework: random forest
+## 🌳 Random forest: fit the model
 
-This is individual work. Use your own branch, and a file called `<name>_homework.R`.
+With the combined table in hand, fit a random forest using the code from [codeblitz5](https://github.com/landeco-jonesctr/codeblitz5). Pick **one** response to model: `ba`, `tph`, `qmd` or `cc`. Work through the steps with your team. Everyone can run them on their own copy of the table.
 
-1. Get the combined table from the joint step.
-2. Use the random forest code from [codeblitz5](https://github.com/landeco-jonesctr/codeblitz5): [Step 2, build a random forest](https://github.com/landeco-jonesctr/codeblitz5#step-2-build-a-random-forest-model) is the place to start. Pick **one** response: `ba`, `tph`, `qmd` or `cc`.
-   `randomForest()` can't handle `NA`, so you need to deal with them first. Don't just delete them. **Find out what they mean.**
-   - **Look at the values.** For each lidar column, how many are `NA`? (Try `colSums(is.na(...))`.) What does an `NA` mean in that column? Some mean "no data", but some mean "this thing doesn't exist here". For example, a plot with only two layers of vegetation has no "third peak" in its height distribution.
-   - **Fix the ones that are really zeros.** For the `n_return_*` columns, an `NA` means there were no returns of that order, so replace those `NA`s with `0`.
-   - **Then try `na.omit()`.** How many rows are left?
-   - **Not many left?** Some columns are mostly `NA`. Try **dropping those columns**, then run `na.omit()` again.
-   - **How many rows survive now? What did you drop or fix, and why?**
-3. Split into training and validation ([Step 8](https://github.com/landeco-jonesctr/codeblitz5#step-8-split-into-training-and-validation-data) and [Step 9](https://github.com/landeco-jonesctr/codeblitz5#step-9-train-and-validate)). **What is the independent unit here?** (The same plot appears in several years.)
-4. Calculate bias, MAE, RMSE and R² on the validation set ([Step 5, calculate error metrics](https://github.com/landeco-jonesctr/codeblitz5#step-5-calculate-error-metrics)).
-5. **Make a graph of predicted vs. observed** for your metric, validation data only, with a 1:1 line ([Step 4](https://github.com/landeco-jonesctr/codeblitz5#step-4-plot-observed-vs-predicted)).
-6. **Make a variable importance plot** with `varImpPlot()` ([Step 6](https://github.com/landeco-jonesctr/codeblitz5#step-6-variable-importance)). Which lidar metrics mattered most? Does that match what you'd expect from codeblitz3?
+### Step 1. Deal with the `NA`s
 
-### What to turn in
+`randomForest()` can't handle `NA`, so you need to deal with them first. Don't just delete them. **Find out what they mean.**
 
-Put these in a **Word document** and **send it to Jeff**:
+- **Look at the values.** For each lidar column, how many are `NA`? (Try `colSums(is.na(...))`.) What does an `NA` mean in that column? Some mean "no data", but some mean "this thing doesn't exist here". For example, a plot with only two layers of vegetation has no "third peak" in its height distribution.
+- **Fix the ones that are really zeros.** For the `n_return_*` columns, an `NA` means there were no returns of that order, so replace those `NA`s with `0`.
+- **Then try `na.omit()`.** How many rows are left?
+- **Not many left?** Some columns are mostly `NA`. Try **dropping those columns**, then run `na.omit()` again.
+- **How many rows survive now? What did you drop or fix, and why?**
 
-- Which metric you modeled (`ba`, `tph` or `qmd`)
-- Your answers to the questions above (the `NA`s, the independent unit, the most important lidar metrics)
-- Your predicted vs. observed graph
-- Your MAE and RMSE (and bias and R²)
-- Your variable importance plot
+> 💡 **Tip:** [`is.na()`](https://stat.ethz.ch/R-manual/R-devel/library/base/html/NA.html) gives `TRUE`/`FALSE` for every value. `colSums()` of that counts the `TRUE`s in each column, and `mean()` of it gives the fraction. [`na.omit()`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/na.fail.html) drops every row that has an `NA` anywhere.
 
-Also commit and push your script to your branch.
+### Step 2. Split into training and validation
+
+See codeblitz5 [Step 8](https://github.com/landeco-jonesctr/codeblitz5#step-8-split-into-training-and-validation-data). **Discuss as a team, then tell Jeff your answer:** what is the independent unit here? (The same plot appears in several years.)
+
+### Step 3. Train the model and predict the validation data
+
+Build the model on the training data only ([Step 2, build a random forest](https://github.com/landeco-jonesctr/codeblitz5#step-2-build-a-random-forest-model)), then predict the validation data it has never seen ([Step 9](https://github.com/landeco-jonesctr/codeblitz5#step-9-train-and-validate)).
+
+> ### 📌 PUSH
+> **Commit and push your script to your team branch.**
+
+> ### ⏸️ Good place to stop
+> If we're out of time, this is where we stop. **We'll pick up here next session.** The rest of the steps are below so you can see where we're headed.
+
+### Step 4. Error metrics
+
+Calculate bias, MAE, RMSE and R² on the validation set ([Step 5, calculate error metrics](https://github.com/landeco-jonesctr/codeblitz5#step-5-calculate-error-metrics)).
+
+### Step 5. Predicted vs. observed
+
+Make a graph of predicted vs. observed for your metric, validation data only, with a 1:1 line ([Step 4](https://github.com/landeco-jonesctr/codeblitz5#step-4-plot-observed-vs-predicted)).
+
+### Step 6. Which lidar metrics mattered?
+
+Make a variable importance plot with `varImpPlot()` ([Step 6](https://github.com/landeco-jonesctr/codeblitz5#step-6-variable-importance)). Which lidar metrics mattered most? Does that match what you'd expect from codeblitz3?
+
+> 💡 **Tip:** Here's what a variable importance plot looks like, from the codeblitz5 example. Yours will list lidar metrics instead of intensity bins.
+>
+> <img src="https://raw.githubusercontent.com/landeco-jonesctr/codeblitz5/main/media/step6_variable_importance.jpg" width="380" alt="Example variable importance plot from codeblitz5">
 
 ---
 
