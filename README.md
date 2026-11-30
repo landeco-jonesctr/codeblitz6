@@ -17,7 +17,7 @@ The lab splits into two teams that work **at the same time**:
 - **Team LTM** turns the long-term monitoring field data into a plot-level shapefile.
 - **Team ALS** (airborne laser scanning) loads the yearly lidar rasters into a list.
 
-Then we put the halves together: extract lidar values at each plot, fit a random forest, and compare predicted to observed.
+Then we put the halves together by extracting lidar values at each plot. Next time, we'll use that table to fit a random forest and compare predicted to observed.
 
 <p align="center"><img src="media/workflow.png" width="850" alt="Workflow: Team LTM makes a plot shapefile, Team ALS makes a list of yearly rasters, together they extract lidar at plots, then a random forest and a predicted vs observed graph"></p>
 
@@ -193,9 +193,12 @@ Functions to try: `st_buffer()` (plots are 18 m wide), `vect()`, [`terra::extrac
 > ### 📌 PUSH
 > The halves are together. **Commit and push your combined-table script to your team branch**, so everyone can start the random forest from the same table.
 
+> ### ⏸️ Good place to stop
+> If we're out of time, this is where we stop. **We'll do the random forest next session.** The steps below are where we're headed.
+
 ---
 
-## 🌳 Random forest: fit the model
+## 🌳 Random forest: fit the model (next time)
 
 With the combined table in hand, fit a random forest using the code from [codeblitz5](https://github.com/landeco-jonesctr/codeblitz5). Pick **one** response to model: `ba`, `tph`, `qmd` or `cc`. Work through the steps with your team. Everyone can run them on their own copy of the table.
 
@@ -221,9 +224,6 @@ Build the model on the training data only ([Step 2, build a random forest](https
 
 > ### 📌 PUSH
 > **Commit and push your script to your team branch.**
-
-> ### ⏸️ Good place to stop
-> If we're out of time, this is where we stop. **We'll pick up here next session.** The rest of the steps are below so you can see where we're headed.
 
 ### Step 4. Error metrics
 
