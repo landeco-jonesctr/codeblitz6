@@ -16,6 +16,7 @@ library(sf)
 library(terra)
 library(lubridate)
 library(sf)
+library(tidyr)
 
 #Organizing data frame
 trees<- read.csv(LTM_CSV)
@@ -62,20 +63,31 @@ plots_cc <- canopydata %>%
 
 #Constructing Final Data Frame
 canopydata <- canopydata %>%
-  select(plot_id, year, utmX, utmY) %>%
-  group_by(plot_id, year)
+  select(plot_id, year, utmX, utmY, canopy) %>%
+  group_by(plot_id, year) %>%
+  rename("cc" = "canopy")
+
+plots_ba$year_plot <- paste(plots_ba$year, plots_ba$plot_id, sep = "_")
+plots_cc$year_plot <- paste(plots_cc$year, plots_cc$plot_id, sep = "_")
+
+unique_plots_missing <- anti_join(plots_cc, plots_ba, by = "year_plot")
 
 trees_all_attributes <- plots_ba %>%
   left_join(plots_tph) %>%
   left_join(plots_qmd) %>%
   left_join(plots_cc) %>%
+  full_join(unique_plots_missing) %>%
   distinct() %>%
   select(plot_id, year, ba, tph, qmd, cc, utmX, utmY) %>%
   mutate(utmX = as.numeric(utmX)) %>%
-  mutate(utmY = as.numeric(utmY))
+  mutate(utmY = as.numeric(utmY)) %>%
+  mutate(across(everything(), ~replace_na(.x, 0)))
 trees_all_attributes
 
 #export as shape file
 trees_all_attributes <- st_as_sf(trees_all_attributes, coords = c("utmX", "utmY"), crs = st_crs(26916))
-st_write(trees_all_attributes, "R:/landscape_ecology/codeblitz/codeblitz6/ltm_plot_metrics.shp")
+st_write(trees_all_attributes, "R:/landscape_ecology/codeblitz/codeblitz6/ltm_plot_metrics.shp", append = TRUE)
 
+
+#we decided to keep BA = 0 and tph = 0 values because we are trying to average across the entirety of Ichauway and these are representative of some parts of Ichauway
+#we can also use these null plots to track changes over years (when some plots gain trees over time)
