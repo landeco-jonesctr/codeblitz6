@@ -76,5 +76,6 @@ trees_all_attributes <- plots_ba %>%
 trees_all_attributes
 
 #export as shape file
-trees_all_attributes <- st_as_sf(trees_all_attributes, coords = c("utmX", "utmY"))
+trees_all_attributes <- st_as_sf(trees_all_attributes, coords = c("utmX", "utmY"), crs = st_crs(26916))
 st_write(trees_all_attributes, "R:/landscape_ecology/codeblitz/codeblitz6/ltm_plot_metrics.shp")
+
