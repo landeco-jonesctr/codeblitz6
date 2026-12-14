@@ -14,6 +14,8 @@ library(dplyr)
 library(readr)
 library(sf)
 library(terra)
+library(lubridate)
+library(sf)
 
 #Organizing data frame
 trees<- read.csv(LTM_CSV)
@@ -22,11 +24,11 @@ trees<- trees %>%
   filter(year== years) %>%
   rename("plot_id" ="plotId")
 
-canopydata<- read.csv(CENTER_CSV)
+canopydata <- read.csv(CENTER_CSV)
 canopydata <- canopydata %>%
-  mutate(geometry = paste(utmX, utmY, sep = " ")) %>%
-  mutate(geometry = paste0("POINT(", geometry, ")")) %>%
-  rename("plot_id" = "plotId")
+  rename("plot_id" ="plotId") %>%
+  mutate(year = year(mdy(plotDate))) %>%
+  filter(year %in% years)
 
 #BA Calculation
 ba_machine <- function(dbh){
@@ -44,23 +46,35 @@ plots_ba <- trees %>% #did a sanity check on this output and it works
 #TPH Calculation
 plots_tph <- trees %>%
     group_by(plot_id, year) %>%
-    summarise(tph = n()*PLOT_AREA_HA) %>%
+    summarise(tph = n()/PLOT_AREA_HA) %>%
   arrange(plot_id, year)
 
 #QMD Calculation
-plots_qmd <- #insert function where plots_qmd is just the plot_id, year, and value per plot
+plots_qmd <- trees %>% #insert function where plots_qmd is just the plot_id, year, and value per plot
+  group_by(plot_id, year) %>%
+  summarise(qmd <- sqrt(mean(dbh^2))) %>%
+  arrange(plot_id, year) %>%
+  rename("qmd" = "qmd <- sqrt(mean(dbh^2))")
 
 #CC Calculation
-plots_cc <- #insert function where plots_cc is just the plot_id, year, and value per plot
+plots_cc <- canopydata %>%
+  rename ("cc" = "canopy")
 
 #Constructing Final Data Frame
 canopydata <- canopydata %>%
-  select(plot_id, geometry)
+  select(plot_id, year, utmX, utmY) %>%
+  group_by(plot_id, year)
 
 trees_all_attributes <- plots_ba %>%
   left_join(plots_tph) %>%
-  #left_join(plots_qmd) %>%
-  #left_join(plots_cc) %>%
-  left_join(canopydata, by = "plot_id", suffix = c("", ".geometry")) %>%
-  distinct()
+  left_join(plots_qmd) %>%
+  left_join(plots_cc) %>%
+  distinct() %>%
+  select(plot_id, year, ba, tph, qmd, cc, utmX, utmY) %>%
+  mutate(utmX = as.numeric(utmX)) %>%
+  mutate(utmY = as.numeric(utmY))
 trees_all_attributes
+
+#export as shape file
+trees_all_attributes <- st_as_sf(trees_all_attributes, coords = c("utmX", "utmY"))
+st_write(trees_all_attributes, "R:/landscape_ecology/codeblitz/codeblitz6/ltm_plot_metrics.shp")
